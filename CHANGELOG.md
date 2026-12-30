@@ -117,3 +117,8 @@ The first release for Android, iOS, Windows and the web from a single tag.
 
 - \`3fc28c9\` **Claude** (2026-11-17T18:21:33+05:30) — Mark the embedded web bundle as generated so GitHub language stats reflect source code
 
+
+### 2026-12-30 04:23:47 UTC (push `9563931bd340fc1fea463883678e254aefbb0a04`)
+
+- \`9563931\` **Claude** (2026-12-30T09:53:32+05:30) — Fit score: ignore contact numbers and years, fold plurals, read two-letter skills, more action verbs; add careerforge-score CLI and agent skill
+
