@@ -75,11 +75,11 @@
         "Python Docker Kubernetes"
       ],
       "expect": {
-        "quality_score": 83,
+        "quality_score": 77,
         "keyword_coverage": 100,
         "section_score": 100,
         "action_verb_count": 4,
-        "quantified_achievement_count": 6,
+        "quantified_achievement_count": 2,
         "contact_checks": {
           "email": true,
           "phone": true,
@@ -160,7 +160,7 @@
         "keyword_coverage": 100,
         "section_score": 100,
         "action_verb_count": 30,
-        "quantified_achievement_count": 29,
+        "quantified_achievement_count": 25,
         "contact_checks": {
           "email": true,
           "phone": true,
@@ -241,6 +241,132 @@
         ],
         "missing_keywords": [],
         "recommendation_count": 5
+      }
+    },
+    {
+      "name": "plural forms match their singular",
+      "resume": [
+        [
+          "skills",
+          "REST APIs, data pipelines, microservices"
+        ]
+      ],
+      "jd": [
+        "REST API data pipeline microservice"
+      ],
+      "expect": {
+        "quality_score": 49,
+        "keyword_coverage": 100,
+        "section_score": 16,
+        "action_verb_count": 0,
+        "quantified_achievement_count": 0,
+        "contact_checks": {
+          "email": false,
+          "phone": false,
+          "linkedin": false
+        },
+        "missing_keywords": [],
+        "recommendation_count": 5,
+        "matched_keywords": [
+          "api",
+          "data",
+          "microservice",
+          "pipeline",
+          "rest"
+        ]
+      }
+    },
+    {
+      "name": "two-letter skills are read",
+      "resume": [
+        [
+          "skills",
+          "ML, AI, SQL and C++"
+        ]
+      ],
+      "jd": [
+        "ML AI C++"
+      ],
+      "expect": {
+        "quality_score": 49,
+        "keyword_coverage": 100,
+        "section_score": 16,
+        "action_verb_count": 0,
+        "quantified_achievement_count": 0,
+        "contact_checks": {
+          "email": false,
+          "phone": false,
+          "linkedin": false
+        },
+        "missing_keywords": [],
+        "recommendation_count": 5,
+        "matched_keywords": [
+          "ai",
+          "c++",
+          "ml"
+        ]
+      }
+    },
+    {
+      "name": "phone numbers, links and years are not achievements",
+      "resume": [
+        [
+          "contact",
+          "Sam Lee sam@x.io 9876543210 +1 555 123 4567 github.com/sam2024"
+        ],
+        [
+          "experience",
+          "Worked 2019-2023; cut cloud cost 30% and onboarded 12 clients"
+        ]
+      ],
+      "jd": [
+        "cloud"
+      ],
+      "expect": {
+        "quality_score": 56,
+        "keyword_coverage": 100,
+        "section_score": 33,
+        "action_verb_count": 0,
+        "quantified_achievement_count": 2,
+        "contact_checks": {
+          "email": true,
+          "phone": true,
+          "linkedin": false
+        },
+        "missing_keywords": [],
+        "recommendation_count": 4,
+        "matched_keywords": [
+          "cloud"
+        ]
+      }
+    },
+    {
+      "name": "only past-tense verbs count as action verbs",
+      "resume": [
+        [
+          "experience",
+          "Software Engineer. Created tools, owned releases, mentored juniors, shipped features"
+        ]
+      ],
+      "jd": [
+        "tools"
+      ],
+      "expect": {
+        "quality_score": 53,
+        "keyword_coverage": 100,
+        "section_score": 16,
+        "action_verb_count": 4,
+        "quantified_achievement_count": 0,
+        "contact_checks": {
+          "email": false,
+          "phone": false,
+          "linkedin": false
+        },
+        "missing_keywords": [],
+        "recommendation_count": 5,
+        "matched_keywords": [
+          "tools"
+        ]
       }
     }
   ]

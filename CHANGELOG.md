@@ -6,6 +6,20 @@ For tagged releases with Android APK + Windows EXE, see [GitHub Releases](https:
 
 ---
 
+## [Unreleased] - 2026-12-30
+
+### Changed
+- **Fit score is more accurate** (Go server and on-device engine, identical):
+  - Phone numbers, e-mail addresses, links and calendar years are no longer counted as quantified achievements. A typical résumé's contact line used to add four or five points of "impact".
+  - Plurals match their singular (`pipelines` covers `pipeline`, `APIs` covers `API`).
+  - Two-letter skills (`AI`, `ML`, `JS`, `TS`, `UI`, `UX`, `QA`, `CI`, `CD`) are read as keywords.
+  - Action verbs: 15 → 37 past-tense verbs (created, owned, mentored, shipped, deployed…). Base forms stay out because they are usually nouns.
+- Shared fixture `tests/fixtures/quality_cases.json` grew from 5 to 9 hand-computed cases; two existing expectations were corrected for the contact-number fix.
+
+### Added
+- `cmd/careerforge-score`: offline command-line scorer (PDF, DOCX, text, Markdown; `--min` exit code), with tests.
+- `agent-skill/`: `SKILL.md`, a Node scorer, worked examples, scoring reference and tests, for AI coding agents. A Go test keeps its engine copy identical to `frontend/src/engine`.
+
 ## [1.0.0] - 2026-11-17
 
 The first release for Android, iOS, Windows and the web from a single tag.

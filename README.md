@@ -78,11 +78,32 @@ Windows may show a SmartScreen warning because the EXEs are not code-signed: cho
 fit = 0.45 × keyword coverage + 0.25 × section coverage + 1.2 × min(action verbs, 25) + 1.5 × min(quantified results, 20)   (capped at 100)
 ```
 
-- **Keyword coverage**: the most frequent meaningful words in the job description (151 filler words such as *and*, *experience*, *team* are ignored), and the share that also appear in the résumé.
+- **Keyword coverage**: the most frequent meaningful words in the job description (151 filler words such as *and*, *experience*, *team* are ignored), and the share that also appear in the résumé. Plurals match singulars (`APIs` covers `API`) and two-letter skills such as `ML` and `AI` are read.
+- **Action verbs**: past-tense verbs such as *built*, *led*, *reduced* (base forms like *design* are not counted, they are usually nouns).
+- **Quantified results**: numbers and percentages in the résumé, without phone numbers, e-mails, links and calendar years.
 - **Section coverage**: distinct sections found (contact, skills, experience, projects, education, certifications…) out of six.
 - **75 and above** is a strong match (green), 50–74 workable (blue), below 50 needs work (amber).
 
 The Go server and the on-device engine implement this identically; a shared fixture (`tests/fixtures/quality_cases.json`) checks both against hand-computed results.
+
+## Score from the command line, or as an agent skill
+
+`cmd/careerforge-score` runs the same report offline, with no server, database or API key. It reads PDF, DOCX, text and Markdown.
+
+```bash
+go run ./cmd/careerforge-score --resume resume.pdf --jd job.txt
+go run ./cmd/careerforge-score --resume resume.docx --jd-text "We need Python and Docker" --min 70
+```
+
+JSON on standard output. Exit code 0 scored, 1 bad input, 2 the score is below `--min`.
+
+[`agent-skill/`](agent-skill/) packages the same engine for AI coding agents: a `SKILL.md` plus a Node script (Node 18 or newer, nothing to install) that reads plain text or Markdown.
+
+```bash
+node agent-skill/scripts/score.mjs --resume agent-skill/examples/resume.txt --jd agent-skill/examples/job_description.txt
+```
+
+It is being listed on Agensi. `agent-skill/scripts/engine/` is a copy of `frontend/src/engine/`; a Go test fails if the copies drift.
 
 ## Architecture
 

@@ -33,14 +33,41 @@ var stopWords = map[string]struct{}{
 }
 
 var wordTok = regexp.MustCompile(`[a-zA-Z][a-zA-Z\+\#\-]{2,}`)
+
+// Two-letter skills that the three-letter word pattern misses. One-letter and ambiguous names
+// ("Go", "R", "C") are not read: the résumé text is lower-cased before scoring, and "go" is also a verb.
+var shortSkillTok = regexp.MustCompile(`\b(?:ai|ml|js|ts|ui|ux|qa|ci|cd)\b`)
 var resumeWord = regexp.MustCompile(`[a-zA-Z]+`)
 var numTok = regexp.MustCompile(`\b\d+(?:\.\d+)?%?\b`)
 var emailRx = regexp.MustCompile(`[\w\.-]+@[\w\.-]+`)
 var phoneRx = regexp.MustCompile(`\+?\d[\d\s\-]{8,}\d`)
+var urlRx = regexp.MustCompile(`(?i)(?:https?://|www\.)\S+|[\w\.-]*(?:linkedin|github)\.com\S*`)
 
-var actionVerbs = map[string]struct{}{
-	"led": {}, "built": {}, "implemented": {}, "designed": {}, "optimized": {}, "improved": {}, "delivered": {}, "managed": {},
-	"developed": {}, "automated": {}, "migrated": {}, "scaled": {}, "launched": {}, "reduced": {}, "increased": {},
+// A phone number as written on a résumé: groups of three or more digits, or one run of 10–12 digits.
+var phoneStripRx = regexp.MustCompile(`(?:\+\d{1,3}[\s-]?)?(?:\d{3,5}[\s-]\d{3,5}(?:[\s-]\d{2,5})?|\d{10,12})`)
+var yearRx = regexp.MustCompile(`\b(?:19|20)\d{2}\b`)
+
+// Past-tense verbs that open strong résumé bullets (kept in sync with frontend/src/engine/quality.js).
+// Base forms are left out on purpose: "engineer", "design" and "research" are usually nouns.
+var actionVerbs = wordSet(`led built implemented designed optimized optimised improved delivered managed developed automated
+migrated scaled launched reduced increased created engineered architected owned streamlined shipped mentored deployed
+integrated analyzed analysed refactored accelerated generated coordinated established spearheaded drove resolved trained
+tested maintained researched`)
+
+func wordSet(list string) map[string]struct{} {
+	m := make(map[string]struct{})
+	for _, w := range strings.Fields(list) {
+		m[w] = struct{}{}
+	}
+	return m
+}
+
+// fold removes a plural "s" so "pipelines" matches "pipeline" and "APIs" matches "api".
+func fold(w string) string {
+	if len(w) >= 4 && strings.HasSuffix(w, "s") && !strings.HasSuffix(w, "ss") && !strings.HasSuffix(w, "us") && !strings.HasSuffix(w, "sis") && !strings.HasSuffix(w, "xis") {
+		return w[:len(w)-1]
+	}
+	return w
 }
 
 func extractKeywords(text string) []string {
@@ -52,6 +79,7 @@ func extractKeywords(text string) []string {
 		}
 		found = append(found, m)
 	}
+	found = append(found, shortSkillTok.FindAllString(lower, -1)...)
 	freq := make(map[string]int)
 	for _, t := range found {
 		freq[t]++
@@ -113,8 +141,22 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 		jdText.WriteString(v.Meta.ChunkText)
 		jdText.WriteByte('\n')
 	}
-	rt := resumeText.String()
-	jt := jdText.String()
+	var sections []string
+	for sec := range sectionSet {
+		sections = append(sections, sec)
+	}
+	return Analyze(resumeText.String(), jdText.String(), sections)
+}
+
+// Analyze scores a résumé against a job description. sections are the section names found in the
+// résumé (duplicates are ignored). Build and the offline command-line scorer both call this.
+func Analyze(rt, jt string, sectionNames []string) *Report {
+	sectionSet := map[string]struct{}{}
+	for _, n := range sectionNames {
+		if n != "" {
+			sectionSet[n] = struct{}{}
+		}
+	}
 
 	resumeKeywords := extractKeywords(rt)
 	jdKeywords := extractKeywords(jt)
@@ -124,11 +166,15 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 	}
 	resumeSet := make(map[string]struct{})
 	for _, k := range resumeKeywords {
-		resumeSet[k] = struct{}{}
+		resumeSet[fold(k)] = struct{}{}
+	}
+	covered := func(k string) bool {
+		_, ok := resumeSet[fold(k)]
+		return ok
 	}
 	var hits int
 	for k := range jdSet {
-		if _, ok := resumeSet[k]; ok {
+		if covered(k) {
 			hits++
 		}
 	}
@@ -159,7 +205,7 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 			actionCount++
 		}
 	}
-	quantified := len(numTok.FindAllString(rt, -1))
+	quantified := len(numTok.FindAllString(stripNonAchievements(rt), -1))
 	hasEmail := emailRx.FindString(rt) != ""
 	hasPhone := phoneRx.FindString(rt) != ""
 	hasLI := strings.Contains(strings.ToLower(rt), "linkedin")
@@ -171,7 +217,7 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 
 	matched := []string{}
 	for _, k := range jdKeywords {
-		if _, ok := resumeSet[k]; ok && len(matched) < 12 {
+		if covered(k) && len(matched) < 12 {
 			matched = append(matched, k)
 		}
 	}
@@ -181,7 +227,7 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 		if i >= 18 {
 			break
 		}
-		if _, ok := resumeSet[k]; !ok {
+		if !covered(k) {
 			missing = append(missing, k)
 		}
 	}
@@ -223,6 +269,15 @@ func Build(sessionID string, vs *store.VectorStore) *Report {
 		MissingKeywords:  missing,
 		Recommendations:  recs,
 	}
+}
+
+// stripNonAchievements removes emails, links, phone numbers and calendar years so that contact
+// details and dates are not counted as quantified achievements.
+func stripNonAchievements(text string) string {
+	text = emailRx.ReplaceAllString(text, " ")
+	text = urlRx.ReplaceAllString(text, " ")
+	text = phoneStripRx.ReplaceAllString(text, " ")
+	return yearRx.ReplaceAllString(text, " ")
 }
 
 func min(a, b int) int {

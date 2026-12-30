@@ -26,9 +26,16 @@ jobs:
         run: go vet ./...
       - name: go test (race detector)
         run: go test -race ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Agent skill tests
+        run: node --test agent-skill/tests/score.test.mjs
       - name: go build (linux, windows, macOS)
         run: |
           CGO_ENABLED=0 go build -o /tmp/cf-linux ./cmd/careerforge
+          CGO_ENABLED=0 go build -o /tmp/cf-score ./cmd/careerforge-score
+          /tmp/cf-score --resume agent-skill/examples/resume.txt --jd agent-skill/examples/job_description.txt --compact
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /tmp/cf.exe ./cmd/careerforge
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /tmp/cf-mac ./cmd/careerforge
       - name: Server smoke test

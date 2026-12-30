@@ -1,0 +1,2 @@
+We are looking for a backend engineer with strong Go and Python skills. You will build APIs and data pipelines,
+run services on Kubernetes with Docker, and work with PostgreSQL and Redis. Experience with CI/CD and AWS is a plus.

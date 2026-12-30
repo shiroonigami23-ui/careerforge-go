@@ -1,0 +1,20 @@
+Jane Doe
+jane@example.com | +1 555 123 4567 | linkedin.com/in/janedoe
+
+PROFILE SUMMARY
+Backend engineer with experience building APIs and data pipelines.
+
+SKILLS
+Languages: Go, Python, SQL
+Tools: Docker, Kubernetes, PostgreSQL
+
+EXPERIENCE
+- Built REST APIs serving 2M requests per day, cutting p95 latency by 40%.
+- Led a team of 4 engineers and migrated 12 services to Kubernetes in 2023.
+- Automated deployments, reducing release time from 2 hours to 15 minutes.
+
+PROJECTS
+- Developed a job scheduler in Go handling 10000 tasks per minute.
+
+EDUCATION
+B.Tech Computer Science, 2019-2023

@@ -30,3 +30,20 @@ func TestStopWordsMatchJSEngine(t *testing.T) {
 		}
 	}
 }
+
+// The agent skill ships its own copy of the on-device engine; it must be the same code.
+func TestAgentSkillEngineIsInSync(t *testing.T) {
+	for _, f := range []string{"quality.js", "process.js"} {
+		src, err := os.ReadFile("../../frontend/src/engine/" + f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		dst, err := os.ReadFile("../../agent-skill/scripts/engine/" + f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(src) != string(dst) {
+			t.Errorf("agent-skill/scripts/engine/%s differs from frontend/src/engine/%s: copy it over", f, f)
+		}
+	}
+}
